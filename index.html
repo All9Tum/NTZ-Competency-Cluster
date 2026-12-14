@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NETIZEN Competency Cluster Network</title>
-<meta name="claude:search" content="An interactive neural-network style map of a company's competency clusters: fourteen job families appear as neurons linked to twenty-eight shared skill clusters grouped into five lobes. Click a job family to see its cluster profile, the families with the most overlap and the clusters to learn to move across. Also lists the cluster taxonomy and the shortest career-mobility paths, a skills-based career lattice.">
+<meta name="claude:search" content="An interactive neural-network style map of a company's competency clusters: twelve job families appear as neurons linked to twenty-eight shared skill clusters grouped into five lobes. Click a job family to see its cluster profile, the families with the most overlap and the clusters to learn to move across. Also lists the cluster taxonomy and the shortest career-mobility paths, a skills-based career lattice.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ header p{max-width:70ch;margin:14px 0 0;color:var(--mute)}
 .legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
 </style>
 <header class="wrap">
-  <h1>14 สายงาน เชื่อมกันผ่าน 28 Competency Cluster</h1>
+  <h1>12 สายงาน เชื่อมกันผ่าน 28 Competency Cluster</h1>
   <p>แผนที่นี้สร้างจาก Skill Check ทั้ง 9 ไฟล์และ Competencies Master ที่ส่งต่อกันมา และชีต Team-Dept ครบทุกแผนกใน org chart โดยยุบโมดูลเดิมที่ซ้ำกันข้ามไฟล์ให้เป็น cluster กลาง ยิ่งสองสายงานใช้ cluster ร่วมกันมากเท่าไร เส้นทางย้ายสายก็ยิ่งสั้นลง กดที่สายงาน (วงกลมสีขาว) หรือ cluster เพื่อดูรายละเอียด</p>
   <div class="legend" id="legend"></div>
 </header>
@@ -149,16 +149,14 @@ const LO=['biz','fn','bd','pf','ge'];CL.sort((a,b)=>LO.indexOf(a.lobe)-LO.indexO
 const CI=Object.fromEntries(CL.map(c=>[c.id,c]));
 const R={
  PM:{n:'Project Management',v:{BIZ:2,DELIVERY:3,PROCESS:1,STAKE:3}},
- Consulting:{n:'Functional Consulting (AD/SC/DM)',v:{ANALYTICS:2,BIZ:2,CONFIG:3,CONSULT:2,DATA:2,EXT:2,PROCESS:2,SAPTECH:2,DELIVERY:1}},
+ BTX:{n:'Business Technology Transformation (ADX · SCX · DMX)',v:{ANALYTICS:2,BIZ:2,CONFIG:3,CONSULT:2,DATA:2,EXT:2,PROCESS:2,SAPTECH:2,DELIVERY:1}},
  CE:{n:'Customer Engagement',v:{ANALYTICS:2,BIZ:2,CLOUD:1,CONFIG:3,CONSULT:2,DATA:2,DESIGN:1,PROG:1,EXT:2,INTEG:1,PROCESS:2,SAPTECH:2,SECURITY:1,STAKE:3,DELIVERY:1}},
- SA:{n:'Software Design / Architect',v:{BIZ:2,CLOUD:1,CONSULT:2,DATA:2,DESIGN:3,PROG:1,EXT:3,PROCESS:2,SECURITY:1,DELIVERY:1}},
- SI:{n:'System Integration',v:{BIZ:2,CLOUD:1,CONSULT:2,DATA:2,DESIGN:2,PROG:2,INTEG:3,PROCESS:2,SECURITY:1,DELIVERY:1}},
- DEV:{n:'Development & Programming',v:{ANALYTICS:2,BIZ:2,CLOUD:1,CONSULT:2,DATA:2,PROG:3,PROCESS:2,SECURITY:1,DELIVERY:1}},
+ DEV:{n:'Development (Software Design · Integration · Programming)',v:{ANALYTICS:2,BIZ:2,CLOUD:1,CONSULT:2,DATA:2,DESIGN:3,EXT:3,INTEG:3,PROG:3,PROCESS:2,SECURITY:1,DELIVERY:1}},
  BI:{n:'Business Analytics',v:{ANALYTICS:3,BIZ:2,CLOUD:1,CONSULT:2,DATA:2,DESIGN:1,PROG:3,INTEG:1,SECURITY:1,DELIVERY:1}},
  AI:{n:'Artificial Intelligence',v:{AIML:3,ANALYTICS:3,BIZ:2,CLOUD:3,CONSULT:2,DESIGN:1,PROG:3,INTEG:1,SECURITY:1,DELIVERY:1}},
  TAXI:{n:'Technical Infrastructure',v:{BASIS:3,CLOUD:3,CONSULT:2,SAPTECH:3,SECURITY:3,DELIVERY:1}},
  COMM:{n:'Commercial (Sales · Solution · Commercial)',v:{SALES:3,PRESALES:3,COMMERCIAL:3,BIZ:2,PROCESS:2,CONSULT:2,CONFIG:1,STAKE:1}},
- CORP:{n:'Corporate Engagement (Customer Success · Identity · Marketing)',v:{CUSTSUCC:3,BRAND:3,CREATIVE:3,EVENT:3,STAKE:2,BIZ:2,CONSULT:1,DELIVERY:1}},
+ COEN:{n:'Corporate Engagement (Customer Success · Identity · Marketing)',v:{CUSTSUCC:3,BRAND:3,CREATIVE:3,EVENT:3,STAKE:2,BIZ:2,CONSULT:1,DELIVERY:1}},
  HR:{n:'Human Resource',v:{PEOPLE:3,LEARN:1,EVENT:1,AUDIT:1}},
  IA:{n:'Internal Audit',v:{AUDIT:3,SECURITY:2,BIZ:1,DELIVERY:1}},
  ACAD:{n:'Netizen Academy (Learning & Researching)',v:{LEARN:3,RESEARCH:2,CONSULT:2,EVENT:2,BIZ:1,CREATIVE:1,DELIVERY:1,AIML:1}}
@@ -171,7 +169,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 document.getElementById('legend').innerHTML=Object.values(LOBES).map(l=>`<span><i style="background:${l.c}"></i>${l.n}</span>`).join('')+'<span><i style="background:transparent;border:2px solid #fff"></i>สายงาน</span>';
 
-let sel={t:'role',id:'Consulting'};
+let sel={t:'role',id:'BTX'};
 const svg=document.getElementById('net'),panel=document.getElementById('panel'),tabs=document.getElementById('tabs');
 const NS='http://www.w3.org/2000/svg';
 let edges=[],pos={};
@@ -227,7 +225,7 @@ function draw(){
     const p=pos[k],on=sel.t==='role'?sel.id===k:(R[k].v[sel.id]||0)>0;
     const g=el('g',{class:'hit',tabindex:0,role:'button','aria-label':R[k].n},gN);
     el('circle',{cx:p.x,cy:p.y,r:W<620?13:18,fill:on?'#fff':'#2c1a33',stroke:'#fff',"stroke-width":1.5,filter:on?'url(#glow)':''},g);
-    el('text',{x:p.x,y:p.y+4,'text-anchor':'middle','font-size':k.length>4?(W<620?8:9.5):(W<620?10:12),'font-weight':600,fill:on?'#1a0f1f':'#fff'},g).textContent=k==='Consulting'?'CONS':k;
+    el('text',{x:p.x,y:p.y+4,'text-anchor':'middle','font-size':k.length>4?(W<620?8:9.5):(W<620?10:12),'font-weight':600,fill:on?'#1a0f1f':'#fff'},g).textContent=k;
     g.onclick=()=>pick('role',k);g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick('role',k)}};
   }
   sparks=[];
