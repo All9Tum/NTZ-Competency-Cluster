@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NETIZEN Competency Cluster Network</title>
-<meta name="claude:search" content="An interactive neural-network style map of a company's competency clusters: twelve job families appear as neurons linked to twenty-eight shared skill clusters grouped into five lobes. Click a job family to see its cluster profile, the families with the most overlap and the clusters to learn to move across. Also lists the cluster taxonomy and the shortest career-mobility paths, a skills-based career lattice.">
+<meta name="claude:search" content="An interactive neural-network style map of a company's competency clusters: twelve job families appear as neurons linked to thirty-six skill clusters in three groups: technical, soft and AI skills. Click a job family to see its cluster profile, the families with the most overlap and the clusters to learn to move across. Also lists the cluster taxonomy and the shortest career-mobility paths, a skills-based career lattice.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -30,9 +30,10 @@ header p{max-width:70ch;margin:14px 0 0;color:var(--mute)}
 .legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
 </style>
 <header class="wrap">
-  <h1>12 สายงาน เชื่อมกันผ่าน 28 Competency Cluster</h1>
-  <p>แผนที่นี้สร้างจาก Skill Check ทั้ง 9 ไฟล์และ Competencies Master ที่ส่งต่อกันมา และชีต Team-Dept ครบทุกแผนกใน org chart โดยยุบโมดูลเดิมที่ซ้ำกันข้ามไฟล์ให้เป็น cluster กลาง ยิ่งสองสายงานใช้ cluster ร่วมกันมากเท่าไร เส้นทางย้ายสายก็ยิ่งสั้นลง กดที่สายงาน (วงกลมสีขาว) หรือ cluster เพื่อดูรายละเอียด</p>
+  <h1>12 สายงาน · 3 กลุ่มทักษะ · 36 Competency Cluster</h1>
+  <p>แบ่งเป็น 3 กลุ่มหลัก คือ Technical Skill (งาน SAP อ้างอิง workstream ของ SAP Activate และงานเฉพาะทางของสายธุรกิจ), Soft Skill และ AI Skill ยิ่งสองสายงานใช้ cluster ร่วมกันมาก เส้นทางย้ายสายก็ยิ่งสั้น เลือกกลุ่มด้านล่างเพื่อดูความใกล้กันเฉพาะกลุ่มนั้น แล้วกดที่สายงานหรือ cluster เพื่อดูรายละเอียด</p>
   <div class="legend" id="legend"></div>
+  <div class="tabs" id="grp" aria-label="กลุ่มทักษะ"></div>
 </header>
 
 <style>
@@ -67,7 +68,7 @@ header p{max-width:70ch;margin:14px 0 0;color:var(--mute)}
 <style>
 .band{background:var(--bg2);padding:40px 0}
 .band h2,.sec h2{font-size:clamp(26px,3.4vw,38px);max-width:26ch}
-.lobes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;margin-top:24px}
+.lobes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px;margin-top:24px}
 .lobe h3{font-size:18px;margin:0 0 4px}
 .lobe ul{list-style:none;padding:0;margin:8px 0 0}
 .lobe li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
@@ -81,15 +82,15 @@ header p{max-width:70ch;margin:14px 0 0;color:var(--mute)}
 </style>
 <section class="band">
   <div class="wrap">
-    <h2>โครงสร้างใหม่: 1 แกนกลาง + 5 กลีบสมอง</h2>
-    <p class="mute" style="max-width:70ch">ทุกคนมี NETIZEN DNA เหมือนกัน (ดึงมาจาก Common-Skill และ Softskill OKR) ส่วน cluster ในแต่ละกลีบ แต่ละสายงานจะหยิบไปใช้ด้วยความลึกต่างกัน 3 ระดับ คือ แกนหลัก · ใช้งานจริง · รู้พื้นฐาน</p>
+    <h2>โครงสร้าง: 3 กลุ่มทักษะหลัก</h2>
+    <p class="mute" style="max-width:70ch">แต่ละสายงานหยิบ cluster จากทั้ง 3 กลุ่มไปใช้ด้วยความลึกต่างกัน 3 ระดับ คือ แกนหลัก · ใช้งานจริง · รู้พื้นฐาน</p>
     <div class="lobes" id="lobes"></div>
   </div>
 </section>
 
 <section class="sec wrap">
-  <h2>เส้นทางย้ายสายที่สั้นที่สุด</h2>
-  <p class="mute" style="max-width:70ch">% ความทับซ้อน = weighted overlap ของ cluster ทั้งสองสาย (ใช้ค่าความลึกร่วมกันหารด้วยค่าความลึกรวม) ไม่นับ NETIZEN DNA เพราะทุกสายมีเท่ากันหมด</p>
+  <h2>เส้นทางย้ายสายที่สั้นที่สุด · <span id="pairs-g"></span></h2>
+  <p class="mute" style="max-width:70ch">% ความทับซ้อน = weighted overlap ของ cluster ทั้งสองสาย (ใช้ค่าความลึกร่วมกันหารด้วยค่าความลึกรวม) คิดเฉพาะกลุ่มทักษะที่เลือกอยู่ด้านบน</p>
   <div class="pairs" id="pairs"></div>
 </section>
 
@@ -97,11 +98,11 @@ header p{max-width:70ch;margin:14px 0 0;color:var(--mute)}
   <div class="wrap">
     <h2>สิ่งที่พบในข้อมูลเดิม และข้อสมมติที่ใช้</h2>
     <div class="notes">
-      <div><b>โมดูลซ้ำกันเยอะมาก</b>CST-SKILLS, FNDN-Biz, LOB, ERP DATA และ ERP PRC ถูก copy ไว้ในเกือบทุกไฟล์ จึงยุบรวมเป็น cluster กลางได้ทันที เช่น BI FNDN-Tech ของ AI กับ BI ก็เป็นชุดเดียวกัน</div>
-      <div><b>ความลึก 3 ระดับมาจากชนิดของชีต</b>ชีตเฉพาะสาย (เช่น SI-Integration, AI-ML) = แกนหลัก · ชีตกลางที่ประเมินจริง = ใช้งานจริง · ชีตแนบท้ายหรือ "To Do" (Platform, Security Common, SW Tech Comp) = รู้พื้นฐาน</div>
-      <div><b>ที่มาของสายที่ไม่มี Skill Check</b>Commercial และ Corporate Engagement รวม cluster จากทักษะที่เขียนไว้ในชีต Team-Dept ส่วน Academy, HR และ Internal Audit ไม่มีข้อมูลเดิม จึงกำหนด cluster ขึ้นใหม่ Board, Executive Assistant และ General Affairs ใช้แค่ NETIZEN DNA</div>
-      <div><b>PM ข้อมูลบางกว่าสายอื่น</b>ไฟล์ PM ไม่มี CST-SKILLS กับ ERP DATA จึงดูเหมือนห่างจากทุกสาย ในทางปฏิบัติ PM น่าจะเป็นเส้นทาง "เฉียงขึ้น" ของคน Senior จากทุกสาย ผ่าน cluster Project Delivery กับ Stakeholder</div>
-      <div><b>สเกลประเมินยังไม่ตรงกัน</b>Level Scale ใน Master ใช้ 0–4 (Unaware → Expert) แต่ไฟล์ Skill Check ใช้ 5 สัญลักษณ์ 🔘🟡🟠🔵🟢 ควรรวมให้เหลือสเกลเดียวก่อนเอาไปใช้คำนวณจริง</div>
+      <div><b>Technical · SAP ใช้ 11 workstream ของ SAP Activate</b>Project Mgmt, Customer Team Enablement, Technical Architecture & Infrastructure, Application Design & Configuration, Extensibility, Integration, Testing, Data Management, Operations & Support, Solution Adoption และ Analytics โมดูลเดิมใน Skill Check ถูก map เข้า workstream เหล่านี้</div>
+      <div><b>Technical · Business Function</b>สายที่ไม่ใช่งาน SAP (Commercial, COEN, HR, Internal Audit, Academy) ใช้ cluster งานเฉพาะทางของตัวเอง จาก Team-Dept หรือกำหนดใหม่</div>
+      <div><b>Soft Skill</b>รวมจาก Common-Skill2, Softskill OKR, CST-SKILLS และ PM-People ทุกสายมี แต่ความลึกต่างกันตามบทบาท</div>
+      <div><b>AI Skill 10 ด้าน</b>ตั้งแต่ AI Literacy ที่ทุกคนต้องมี ไปจนถึง Agent, SAP Business AI, AI for Development, Data for AI, ML Engineering และ Responsible AI ส่วนใหญ่เป็นของใหม่ ในไฟล์เดิมมีแค่ AI-ML</div>
+      <div><b>ความลึกเป็นข้อเสนอเริ่มต้น</b>ระดับ แกนหลัก · ใช้งานจริง · รู้พื้นฐาน ของแต่ละสายเป็นค่าตั้งต้นสำหรับให้ทีมรีวิว และสเกลประเมินเดิม (0–4 กับ 🔘🟡🟠🔵🟢) ควรรวมเป็นสเกลเดียวก่อนใช้จริง</div>
     </div>
   </div>
 </section>
@@ -109,65 +110,74 @@ header p{max-width:70ch;margin:14px 0 0;color:var(--mute)}
 <script>
 {
 const LOBES={
- dna:{n:'NETIZEN DNA',c:'#ffffff'},
- biz:{n:'Business & Delivery',c:'#ff8fa3'},
- fn:{n:'SAP Functional',c:'#ffb38a'},
- bd:{n:'Build & Data',c:'#b9a3ff'},
- pf:{n:'Platform & Ops',c:'#7fe0d6'},
- ge:{n:'Growth & Enablement',c:'#a8e27a'}};
+ sap:{n:'1 · Technical · SAP Activate',g:'tech',c:'#ffb38a'},
+ biz:{n:'1 · Technical · Business Function',g:'tech',c:'#ff8fa3'},
+ soft:{n:'2 · Soft Skill',g:'soft',c:'#7fe0d6'},
+ ai:{n:'3 · AI Skill',g:'ai',c:'#b9a3ff'}};
+const GROUPS={all:'ทั้งหมด',tech:'1 Technical',soft:'2 Soft Skill',ai:'3 AI Skill'};
 const CL=[
- ['CONSULT','biz','Consulting Craft','Requirement gathering, workshop, documentation, training, service mind','1 CST-SKILLS'],
- ['DELIVERY','biz','Project Delivery','Scope, WBS, budget, Activate methodology, test management','PM-Foundation · PM-Tools · PM-Specific-Tech · PRJ MGT COMMON'],
- ['STAKE','biz','Customer & Stakeholder','People management, steering committee, incident & PCOE','PM-People · CE-CRM · GEN-110/210'],
- ['BIZ','biz','Business & LOB','LOB ต่างๆ, governance, project methodologies','FNDN-Biz · LOB · PM-Specific-BIZ'],
- ['PROCESS','fn','SAP Business Process','Scope items ฝั่ง Logistics และ Finance (GROW / RISE / ByD)','ERP PRC-L/F · BYD-L/F · GROW-L/F'],
- ['CONFIG','fn','Configuration & Solution','Config แยกตาม module, ออกแบบ ERP solution','ERP CONFIG-L/F · ERP DESIGN'],
- ['DATA','fn','ERP Data & Migration','Master/transaction data, migration cockpit, mass update','ERP DATA-L/F'],
- ['SAPTECH','fn','SAP Foundation Tech','User/roles, landscape, transport, output mgmt, archiving','CST-FNDN-Tech · Taxi-FNDN-Tech'],
- ['EXT','bd','Extensibility','Key-user & developer extensibility, extension tools','CST-Ext · SA-Ext'],
- ['DESIGN','bd','Software & Solution Design','Design theory, solution design, requirement-to-spec','SA DESIGN · SW DESIGN · SW Design Tasks'],
- ['PROG','bd','Programming & Dev','Programming logic, DB programming, dev practices','DEV DEV · SW DEV · AI-PRG · BI-PRG · SW Tech Comp'],
- ['INTEG','bd','Integration','Integration technology, tools, protocol, standards','SI-Integration · SI-TOOLs · Integration'],
- ['ANALYTICS','bd','Data Analytics & Reporting','Fiori reports, CDS, statistics, BI tools, visualisation','CST-RPT · DEV-RPT · BI FNDN-Tech · BI-Tool'],
- ['AIML','bd','AI / ML','ML foundation, practice, MLOps, Generative AI','AI-ML'],
- ['CLOUD','pf','Cloud & Platform','Hyperscaler, architecture, IaC, CI/CD','Hyperscaler · Taxi-Infra · Platform (TAXI)'],
- ['BASIS','pf','SAP Basis & Operations','System admin, monitoring, troubleshooting, connectivity','Taxi-ERP Land'],
- ['SECURITY','pf','Security & Governance','Security policy, access control, network, backup','Taxi Security-Network · Security (Common)'],
- ['SALES','biz','Sales & Business Development','วางแผนกลยุทธ์การขาย, หา lead, บริหาร pipeline ใน CRM (Origami), เอกสารการขาย','Team-Dept: BD'],
- ['PRESALES','biz','Solution Presales & Demo','วิเคราะห์ requirement, ออกแบบ solution, business diagram, เตรียม demo, นำเสนอสินค้า','Team-Dept: BS'],
- ['COMMERCIAL','biz','Commercial & Contract','ทำราคาและ proposal, สัญญาและกฎหมาย, ประสาน supplier, ติดตามการชำระเงิน, เจรจา','Team-Dept: BC'],
- ['PEOPLE','ge','HR & People Operations','สรรหา, งานบุคคลและเงินเดือน, กฎหมายแรงงาน, ค่าตอบแทนและสวัสดิการ, employee relations','กำหนดใหม่ (ไม่มีข้อมูลเดิม)'],
- ['AUDIT','ge','Audit & Compliance','Internal control, วางแผนและตรวจสอบ, มาตรฐาน ISO 29110 / 27001, บริหารความเสี่ยง','กำหนดใหม่ (ไม่มีข้อมูลเดิม)'],
- ['CUSTSUCC','ge','Customer Success','ความพึงพอใจลูกค้า, ติดตามงาน support และ service request, เข้าหาลูกค้าเชิงรุก','Team-Dept: Corporate Success'],
- ['BRAND','ge','Brand & Marketing','วางแผนภาพลักษณ์, เข้าใจกลุ่มเป้าหมายและเทรนด์ตลาด, content & storytelling','Team-Dept: Marketing (MK)'],
- ['CREATIVE','ge','Creative & Digital Media','Visual branding, สื่อมัลติมีเดีย, ออกแบบเว็บ, template & design system','Team-Dept: Corporate Identity'],
- ['EVENT','ge','Event & Engagement','วางแผนและจัดกิจกรรม, ประสานข้ามทีม, budget & vendor, เก็บ feedback','Team-Dept: MK · Corporate Success · Corporate Identity'],
- ['LEARN','ge','Learning Design & Facilitation','วิเคราะห์ความต้องการ, ออกแบบหลักสูตร, สอน/อำนวยการเรียนรู้, ประเมินผลหลังอบรม','กำหนดใหม่ (Academy - Learning มีแค่ชื่อใน Team-Dept)'],
- ['RESEARCH','ge','Research & Knowledge','ศึกษาเทคโนโลยีใหม่, สร้างองค์ความรู้และ knowledge base, ผลิต content ความรู้','กำหนดใหม่ (Academy - Researching มีแค่ชื่อใน Team-Dept)']
+ ['PMGT','sap','Project Management','Scope, WBS, budget, governance, release & sprint planning','Activate: Project Mgmt · PM-Foundation · PM-Tools · PM-Specific-Tech'],
+ ['ENABLE','sap','Customer Team Enablement','Key-user training, self-enablement, tool access, standard process execution','Activate: Customer Team Enablement · CST-SKILLS (Teaching)'],
+ ['TAI','sap','Technical Architecture & Infra','Landscape, system access, basis, cloud/hyperscaler, security & network','Activate: Technical Architecture & Infrastructure · Taxi-FNDN-Tech · Taxi-ERP Land · Taxi-Infra · Hyperscaler · Security'],
+ ['APPCONF','sap','Application Design & Config','Fit-to-standard, business process design, configuration, output, user access','Activate: Application Design and Configuration · ERP PRC · ERP CONFIG · ERP DESIGN · CST-FNDN-Tech'],
+ ['EXT','sap','Extensibility','Extension planning & design, custom code impact, development & deployment','Activate: Extensibility · CST-Ext · SA-Ext · SA DESIGN · DEV DEV · SW DEV'],
+ ['INTEG','sap','Integration','Integration planning & design, setup in Q/P, tools & protocols','Activate: Integration · SI-Integration · SI-TOOLs'],
+ ['TEST','sap','Testing','Test planning, preparation, execution, dress rehearsal','Activate: Testing · PM test management · DMX (Data Management and Test)'],
+ ['DATA','sap','Data Management','Data load preparation, migration (dev/test), cutover','Activate: Data Management · ERP DATA-L/F'],
+ ['OPS','sap','Operations & Support','Operations planning, hypercare, incident & problem management','Activate: Operations & Support · CE-CRM · GEN-110/210 (Incident, PCOE)'],
+ ['ADOPT','sap','Solution Adoption','Organizational change management, enablement content, value management','Activate: Solution Adoption'],
+ ['ANALYTICS','sap','Analytics','Analytics planning & design, configuration in Q/P, BI tools, reporting','Activate: Analytics · CST-RPT · DEV-RPT · BI FNDN-Tech · BI-Tool'],
+ ['SALES','biz','Sales & Presales','Sales strategy, pipeline (Origami CRM), solution presentation & demo','Team-Dept: BD · BS'],
+ ['COMMERCIAL','biz','Commercial & Contract','Pricing, proposal, contract & legal, supplier, payment follow-up','Team-Dept: BC'],
+ ['BRAND','biz','Brand, Marketing & Creative','Branding, market insight, content, visual identity, multimedia','Team-Dept: MK · Corporate Identity'],
+ ['CUSTSUCC','biz','Customer Success','Customer satisfaction, proactive engagement, service follow-up','Team-Dept: Corporate Success'],
+ ['EVENT','biz','Event & Engagement','Event planning and execution, budget & vendor, feedback','Team-Dept: MK · Corporate Success · Corporate Identity'],
+ ['PEOPLE','biz','HR & People Operations','Recruitment, HR admin, labour law, compensation & benefits, employee relations','กำหนดใหม่'],
+ ['AUDIT','biz','Audit & Compliance','Internal control, audit planning, ISO 29110 / 27001, risk','กำหนดใหม่'],
+ ['LEARN','biz','Learning Design & Research','Needs analysis, curriculum, facilitation, evaluation, knowledge research','กำหนดใหม่ (Academy)'],
+ ['COMMSK','soft','Communication & Presentation','Writing, presenting, storytelling, foreign language','Common-Skill2 · Softskill OKR'],
+ ['CONSULTSK','soft','Consulting & Facilitation','Requirement gathering, workshop facilitation, documentation, service mind','CST-SKILLS'],
+ ['STAKE','soft','Stakeholder & Customer Mgmt','Expectation management, negotiation, steering committee, relationship','PM-People · CE-CRM'],
+ ['LEAD','soft','Leadership & People Mgmt','Leading teams, coaching, delegation, decision making','Common-Skill2 (Leadership)'],
+ ['TEAM','soft','Teamwork & Horenso','Collaboration, Horenso, cross-team work, Omotenashi','Common-Skill2 · Blood NETIZEN'],
+ ['THINK','soft','Problem Solving & Critical Thinking','Analytical thinking, root cause, structured problem solving','Common-Skill2'],
+ ['ADAPT','soft','Adaptability & Growth Mindset','Learning agility, WOW culture, self-development','Common-Skill2 · Softskill OKR'],
+ ['BIZACU','soft','Business Acumen','LOB knowledge, industry, how customers make money','FNDN-Biz · LOB'],
+ ['AILIT','ai','AI Literacy','How GenAI and ML work, strengths and limits, when to use AI','ใหม่'],
+ ['PROMPT','ai','Prompt & Context Engineering','Writing prompts, giving context, structured output, iteration','ใหม่'],
+ ['AIPROD','ai','AI-Assisted Productivity','Using Copilot / Claude for docs, email, analysis, meetings','ใหม่'],
+ ['AGENT','ai','AI Agents & Automation','Building agents, skills, MCP, Power Automate + AI workflows','ใหม่'],
+ ['SAPAI','ai','SAP Business AI','Joule, embedded AI scenarios, SAP AI Core / Launchpad, AI units','ใหม่ · AI-ML (บางส่วน)'],
+ ['AIDEV','ai','AI for Development','AI coding assistants, Joule for developers, AI code review & testing','ใหม่'],
+ ['AIDATA','ai','Data for AI','Data quality, RAG, knowledge bases, vector search, grounding','ใหม่'],
+ ['MLENG','ai','ML & GenAI Engineering','Model training, fine-tuning, evaluation, LLMOps / MLOps','AI-ML'],
+ ['AISOL','ai','AI Use-case & Value','Finding use cases, ROI, AI solution design, adoption','ใหม่'],
+ ['AIGOV','ai','Responsible AI & Governance','AI ethics, data privacy, PDPA, AI risk & security, company AI policy','ใหม่']
 ].map(([id,lobe,name,desc,src])=>({id,lobe,name,desc,src}));
-const LO=['biz','fn','bd','pf','ge'];CL.sort((a,b)=>LO.indexOf(a.lobe)-LO.indexOf(b.lobe));
 const CI=Object.fromEntries(CL.map(c=>[c.id,c]));
 const R={
- PM:{n:'Project Management',v:{BIZ:2,DELIVERY:3,PROCESS:1,STAKE:3}},
- BTX:{n:'Business Technology Transformation (ADX · SCX · DMX)',v:{ANALYTICS:2,BIZ:2,CONFIG:3,CONSULT:2,DATA:2,EXT:2,PROCESS:2,SAPTECH:2,DELIVERY:1}},
- CE:{n:'Customer Engagement',v:{ANALYTICS:2,BIZ:2,CLOUD:1,CONFIG:3,CONSULT:2,DATA:2,DESIGN:1,PROG:1,EXT:2,INTEG:1,PROCESS:2,SAPTECH:2,SECURITY:1,STAKE:3,DELIVERY:1}},
- DEV:{n:'Development (Software Design · Integration · Programming)',v:{ANALYTICS:2,BIZ:2,CLOUD:1,CONSULT:2,DATA:2,DESIGN:3,EXT:3,INTEG:3,PROG:3,PROCESS:2,SECURITY:1,DELIVERY:1}},
- BI:{n:'Business Analytics',v:{ANALYTICS:3,BIZ:2,CLOUD:1,CONSULT:2,DATA:2,DESIGN:1,PROG:3,INTEG:1,SECURITY:1,DELIVERY:1}},
- AI:{n:'Artificial Intelligence',v:{AIML:3,ANALYTICS:3,BIZ:2,CLOUD:3,CONSULT:2,DESIGN:1,PROG:3,INTEG:1,SECURITY:1,DELIVERY:1}},
- TAXI:{n:'Technical Infrastructure',v:{BASIS:3,CLOUD:3,CONSULT:2,SAPTECH:3,SECURITY:3,DELIVERY:1}},
- COMM:{n:'Commercial (Sales · Solution · Commercial)',v:{SALES:3,PRESALES:3,COMMERCIAL:3,BIZ:2,PROCESS:2,CONSULT:2,CONFIG:1,STAKE:1}},
- COEN:{n:'Corporate Engagement (Customer Success · Identity · Marketing)',v:{CUSTSUCC:3,BRAND:3,CREATIVE:3,EVENT:3,STAKE:2,BIZ:2,CONSULT:1,DELIVERY:1}},
- HR:{n:'Human Resource',v:{PEOPLE:3,LEARN:1,EVENT:1,AUDIT:1}},
- IA:{n:'Internal Audit',v:{AUDIT:3,SECURITY:2,BIZ:1,DELIVERY:1}},
- ACAD:{n:'Netizen Academy (Learning & Researching)',v:{LEARN:3,RESEARCH:2,CONSULT:2,EVENT:2,BIZ:1,CREATIVE:1,DELIVERY:1,AIML:1}}
+ PM:{n:'Project Management',v:{PMGT:3,ADOPT:2,OPS:1,TEST:1,APPCONF:1,LEAD:3,STAKE:3,COMMSK:3,CONSULTSK:2,TEAM:2,THINK:2,ADAPT:2,BIZACU:2,AILIT:2,PROMPT:2,AIPROD:3,AGENT:1,AISOL:2,AIGOV:1}},
+ BTX:{n:'Business Technology Transformation (ADX · SCX · DMX)',v:{APPCONF:3,DATA:3,TEST:2,ENABLE:2,ANALYTICS:2,EXT:1,INTEG:1,PMGT:1,ADOPT:1,CONSULTSK:3,BIZACU:3,COMMSK:2,STAKE:2,TEAM:2,THINK:2,ADAPT:2,LEAD:1,AILIT:2,PROMPT:2,AIPROD:2,SAPAI:2,AISOL:2,AIDATA:1,AGENT:1}},
+ CE:{n:'Customer Engagement',v:{OPS:3,APPCONF:3,ENABLE:2,ANALYTICS:2,DATA:2,TEST:2,EXT:1,INTEG:1,TAI:1,ADOPT:1,PMGT:1,STAKE:3,THINK:3,CONSULTSK:2,COMMSK:2,TEAM:2,ADAPT:2,BIZACU:2,AILIT:2,PROMPT:2,AIPROD:2,SAPAI:2,AGENT:1}},
+ DEV:{n:'Development (Software Design · Integration · Programming)',v:{EXT:3,INTEG:3,ANALYTICS:2,DATA:2,TEST:2,APPCONF:1,TAI:1,OPS:1,PMGT:1,THINK:3,TEAM:2,COMMSK:2,CONSULTSK:2,ADAPT:2,BIZACU:1,AILIT:2,PROMPT:3,AIDEV:3,AGENT:2,SAPAI:2,AIPROD:2,AIDATA:1,AIGOV:1}},
+ BI:{n:'Business Analytics',v:{ANALYTICS:3,DATA:3,INTEG:1,EXT:1,APPCONF:1,TEST:1,THINK:3,COMMSK:2,CONSULTSK:2,TEAM:2,ADAPT:2,BIZACU:2,AILIT:2,PROMPT:2,AIDATA:3,MLENG:1,AIDEV:1,AIPROD:2,SAPAI:2,AISOL:1}},
+ AI:{n:'Business AI',v:{ANALYTICS:2,INTEG:2,EXT:1,TAI:2,DATA:2,THINK:3,ADAPT:3,COMMSK:2,CONSULTSK:2,TEAM:2,BIZACU:2,AILIT:3,PROMPT:3,AIPROD:3,AGENT:3,SAPAI:3,AIDEV:3,AIDATA:3,MLENG:3,AISOL:3,AIGOV:2}},
+ TAXI:{n:'Technical Architecture & Infrastructure',v:{TAI:3,OPS:2,INTEG:1,TEST:1,DATA:1,AUDIT:1,THINK:2,TEAM:2,COMMSK:2,ADAPT:2,AILIT:2,PROMPT:2,AIPROD:2,AIGOV:2,SAPAI:1,AGENT:1}},
+ COMM:{n:'Commercial (BD · BS · BC)',v:{SALES:3,COMMERCIAL:3,APPCONF:1,STAKE:3,COMMSK:3,BIZACU:3,CONSULTSK:2,TEAM:2,THINK:2,ADAPT:2,AILIT:2,PROMPT:2,AIPROD:2,AISOL:2,SAPAI:1}},
+ COEN:{n:'Corporate Engagement (Customer Success · Identity · Marketing)',v:{CUSTSUCC:3,BRAND:3,EVENT:3,STAKE:2,COMMSK:3,TEAM:3,ADAPT:2,THINK:2,BIZACU:1,AILIT:2,PROMPT:2,AIPROD:3,AIGOV:1}},
+ HR:{n:'Human Resource',v:{PEOPLE:3,LEARN:1,EVENT:1,AUDIT:1,LEAD:2,COMMSK:2,TEAM:2,STAKE:2,THINK:2,ADAPT:2,AILIT:2,PROMPT:2,AIPROD:2,AIGOV:1}},
+ IA:{n:'Internal Audit',v:{AUDIT:3,TAI:1,PMGT:1,DATA:1,THINK:3,COMMSK:2,TEAM:2,ADAPT:1,BIZACU:2,AILIT:2,PROMPT:2,AIPROD:2,AIGOV:3}},
+ ACAD:{n:'Netizen Academy (Learning & Researching)',v:{LEARN:3,ENABLE:2,EVENT:2,ADOPT:2,BRAND:1,COMMSK:3,ADAPT:3,CONSULTSK:2,TEAM:2,THINK:2,LEAD:1,AILIT:3,PROMPT:3,AIPROD:3,AGENT:2,AISOL:2,AIGOV:2,SAPAI:1}}
 };
 const RK=Object.keys(R);
 const DEPTH=['','รู้พื้นฐาน','ใช้งานจริง','แกนหลัก'];
-const sim=(a,b)=>{let n=0,d=0;for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[k]||0,y=b[k]||0;n+=Math.min(x,y);d+=Math.max(x,y)}return n/d};
-const gap=(a,b)=>Object.keys(b).filter(k=>(b[k]||0)>(a[k]||0)).sort((x,y)=>(b[y]-(a[y]||0))-(b[x]-(a[x]||0)));
+let grp='all';const inG=k=>grp==='all'||LOBES[CI[k].lobe].g===grp;
+const sim=(a,b)=>{let n=0,d=0;for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(!inG(k))continue;const x=a[k]||0,y=b[k]||0;n+=Math.min(x,y);d+=Math.max(x,y)}return d?n/d:0};
+const gap=(a,b)=>Object.keys(b).filter(k=>inG(k)&&(b[k]||0)>(a[k]||0)).sort((x,y)=>(b[y]-(a[y]||0))-(b[x]-(a[x]||0)));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 document.getElementById('legend').innerHTML=Object.values(LOBES).map(l=>`<span><i style="background:${l.c}"></i>${l.n}</span>`).join('')+'<span><i style="background:transparent;border:2px solid #fff"></i>สายงาน</span>';
+const gb=document.getElementById('grp');gb.innerHTML=Object.entries(GROUPS).map(([k,v])=>`<button data-g="${k}" aria-pressed="${k===grp}">${v}</button>`).join('');gb.querySelectorAll('button').forEach(b=>b.onclick=()=>{grp=b.dataset.g;gb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();renderPanel();renderPairs()});
 
 let sel={t:'role',id:'BTX'};
 const svg=document.getElementById('net'),panel=document.getElementById('panel'),tabs=document.getElementById('tabs');
@@ -176,8 +186,8 @@ let edges=[],pos={};
 
 function layout(W,H){
   const cx=W/2,cy=H/2,narrow=W<620;
-  const rx=W/2-(narrow?88:175),ry=H/2-34;
-  const hN=Math.ceil(CL.length/2),sp=Math.PI*.80;CL.forEach((c,i)=>{const side=i<hN,j=side?i:i-hN,n=side?hN:CL.length-hN,a=side?-sp/2+(j+.5)/n*sp:Math.PI-sp/2+(j+.5)/n*sp;pos[c.id]={x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a),a}});
+  const rx=W/2-(narrow?104:220),ry=H/2-34;
+  const hN=CL.filter(c=>LOBES[c.lobe].g==='tech').length,sp=Math.PI*.80;CL.forEach((c,i)=>{const side=i<hN,j=side?i:i-hN,n=side?hN:CL.length-hN,a=side?-sp/2+(j+.5)/n*sp:Math.PI-sp/2+(j+.5)/n*sp;pos[c.id]={x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a),a}});
   const ang=RK.map(k=>{let sx=0,sy=0;for(const[c,d]of Object.entries(R[k].v)){sx+=d*d*Math.cos(pos[c].a);sy+=d*d*Math.sin(pos[c].a)}return[k,Math.atan2(sy,sx)]}).sort((a,b)=>a[1]-b[1]);
   ang.forEach(([k],i)=>{const a=ang[0][1]+i/RK.length*Math.PI*2;pos[k]={x:cx+rx*.56*Math.cos(a),y:cy+ry*.56*Math.sin(a)}});
   pos.DNA={x:cx,y:cy};
@@ -185,7 +195,7 @@ function layout(W,H){
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
 
 function draw(){
-  const W=svg.clientWidth||800,H=Math.round(W<620?W*1.5:W*.8);
+  const W=svg.clientWidth||800,H=Math.round(W<620?W*1.9:W*.95);
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';svg.innerHTML='';
   layout(W,H);
   const defs=el('defs',{});
@@ -195,28 +205,22 @@ function draw(){
   edges=[];
   const active=e=>sel.t==='role'?e.r===sel.id:e.c===sel.id;
   for(const k of RK){
-    el('line',{x1:pos.DNA.x,y1:pos.DNA.y,x2:pos[k].x,y2:pos[k].y,stroke:'#ffffff',"stroke-opacity":.12,"stroke-width":1.2},gE);
     for(const[c,d]of Object.entries(R[k].v)){
       const p=pos[k],q=pos[c],mx=(p.x+q.x)/2,my=(p.y+q.y)/2,bx=mx+(pos.DNA.x-mx)*.25,by=my+(pos.DNA.y-my)*.25;
       const e={r:k,c,d};
-      const on=active(e),col=LOBES[CI[c].lobe].c;
-      e.path=el('path',{d:`M${p.x},${p.y} Q${bx},${by} ${q.x},${q.y}`,fill:'none',stroke:col,"stroke-width":on?d*1.6+.6:d*.7,"stroke-opacity":on?.9:.14},gE);
+      const on=active(e)&&inG(c),col=LOBES[CI[c].lobe].c;
+      e.path=el('path',{d:`M${p.x},${p.y} Q${bx},${by} ${q.x},${q.y}`,fill:'none',stroke:col,"stroke-width":on?d*1.6+.6:d*.7,"stroke-opacity":on?.9:(inG(c)?.14:.04)},gE);
       e.on=on;e.col=col;edges.push(e);
     }
   }
-  // DNA core
-  const dg=el('g',{class:'hit',tabindex:0,role:'button','aria-label':'NETIZEN DNA'},gN);
-  el('circle',{cx:pos.DNA.x,cy:pos.DNA.y,r:W<620?26:32,fill:'#ffffff14',stroke:'#fff',"stroke-opacity":.5,filter:'url(#glow)'},dg);
-  el('text',{x:pos.DNA.x,y:pos.DNA.y+4,'text-anchor':'middle','font-size':11,fill:'#fff','font-weight':600},dg).textContent='DNA';
-  dg.onclick=()=>pick('dna','DNA');
   // clusters
   for(const c of CL){
-    const p=pos[c.id],col=LOBES[c.lobe].c,on=sel.t==='cluster'?sel.id===c.id:(R[sel.id]?.v[c.id]||0)>0;
+    const p=pos[c.id],col=LOBES[c.lobe].c,on=(sel.t==='cluster'?sel.id===c.id:(R[sel.id]?.v[c.id]||0)>0)&&inG(c.id);
     const g=el('g',{class:'hit',tabindex:0,role:'button','aria-label':c.name},gN);
     const used=RK.filter(k=>R[k].v[c.id]).length;
-    el('circle',{cx:p.x,cy:p.y,r:5+used*1.3,fill:col,"fill-opacity":on?1:.35,filter:on?'url(#glow)':''},g);
-    const right=Math.cos(p.a)>=0,lx=p.x+(right?1:-1)*(12+used*1.3);
-    const t=el('text',{x:lx,y:p.y+4,'text-anchor':right?'start':'end','font-size':W<620?10.5:12.5,fill:on?'#fff':'#bfb0c9'},g);
+    el('circle',{cx:p.x,cy:p.y,r:4+used*.8,fill:col,"fill-opacity":on?1:.35,filter:on?'url(#glow)':''},g);
+    const right=Math.cos(p.a)>=0,lx=p.x+(right?1:-1)*(10+used*.8);
+    const t=el('text',{x:lx,y:p.y+4,'text-anchor':right?'start':'end','font-size':W<620?10:12,fill:on?'#fff':(inG(c.id)?'#bfb0c9':'#5e4d66')},g);
     t.textContent=W<620?c.id:c.name;
     g.onclick=()=>pick('cluster',c.id);g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick('cluster',c.id)}};
   }
@@ -251,29 +255,26 @@ function renderPanel(){
     const r=R[sel.id];
     const mv=RK.filter(k=>k!==sel.id).map(k=>[k,sim(r.v,R[k].v)]).sort((a,b)=>b[1]-a[1]);
     panel.innerHTML=`<small>สายงาน</small><h2>${esc(sel.id)}</h2><p class="mute">${esc(r.n)}</p>
-    <h3>Cluster profile</h3>${rows(r.v)}
-    <h3>ย้ายไปสายไหนได้ใกล้ที่สุด</h3>
+    ${['tech','soft','ai'].map(g=>{const v=Object.fromEntries(Object.entries(r.v).filter(([c])=>LOBES[CI[c].lobe].g===g));return `<h3>${GROUPS[g]}</h3>${rows(v)}`}).join('')}
+    <h3>ย้ายไปสายไหนได้ใกล้ที่สุด <span style="font-weight:400">(คิดจาก: ${GROUPS[grp]})</span></h3>
     ${mv.slice(0,3).map(([k,s])=>`<div class="move"><div class="row" style="grid-template-columns:5em minmax(0,1fr) 2.8em"><b>${esc(k)}</b><span class="bar"><b style="width:${s*100}%;background:#fff"></b></span><span>${Math.round(s*100)}%</span></div><small>ต้องเติม:</small><div class="chips">${gap(r.v,R[k].v).slice(0,4).map(c=>`<span class="chip" style="color:${LOBES[CI[c].lobe].c}">${esc(CI[c].name)} → ${DEPTH[R[k].v[c]]}</span>`).join('')}</div></div>`).join('')}
     <p class="mute" style="font-size:13px">สายอื่นๆ: ${mv.slice(3).map(([k,s])=>`${esc(k)} ${Math.round(s*100)}%`).join(' · ')}</p>`;
   }else if(sel.t==='cluster'){
     const c=CI[sel.id],us=RK.filter(k=>R[k].v[c.id]).sort((a,b)=>R[b].v[c.id]-R[a].v[c.id]);
     panel.innerHTML=`<small style="color:${LOBES[c.lobe].c}">${esc(LOBES[c.lobe].n)}</small><h2>${esc(c.name)}</h2><p>${esc(c.desc)}</p>
     <h3>สายงานที่ใช้ (${us.length}/${RK.length})</h3>${us.map(k=>`<div class="row"><span>${esc(k)}</span><span class="bar"><b style="width:${R[k].v[c.id]/3*100}%;background:${LOBES[c.lobe].c}"></b></span><small>${DEPTH[R[k].v[c.id]]}</small></div>`).join('')}
-    <h3>มาจากโมดูลเดิม</h3><p class="mute">${esc(c.src)}</p>`;
-  }else{
-    panel.innerHTML=`<small>แกนกลาง · ทุกสายงาน</small><h2>NETIZEN DNA</h2><p>Competency พื้นฐานที่ทุกคนต้องมีเหมือนกัน ทุกสายงานต่อเข้าที่จุดนี้</p>
-    <h3>ประกอบด้วย</h3><div class="chips">${['Leadership','Teamwork','Personality','Blood NETIZEN (Horenso · Omotenashi)','WOW / Culture','Adaptability','Writing & Presentation','Foreign Language','Critical / Analytical Thinking','Problem Solving','Digital Literacy (Office · Teams · Origami)','General IT & SAP','Sales Capabilities','Public Relations'].map(x=>`<span class="chip">${x}</span>`).join('')}</div>
-    <h3>มาจากโมดูลเดิม</h3><p class="mute">Common-Skill2 · Softskill OKR (Soft skill, Program skill, Blood NETIZEN)</p>`;
+    <h3>อ้างอิง</h3><p class="mute">${esc(c.src)}</p>`;
   }
 }
 function renderTabs(){tabs.innerHTML=RK.map(k=>`<button aria-pressed="${sel.t==='role'&&sel.id===k}" data-k="${k}">${k}</button>`).join('');tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>pick('role',b.dataset.k))}
 function pick(t,id){sel={t,id};draw();renderPanel();renderTabs();try{localStorage.setItem('ntzSel',JSON.stringify(sel))}catch(e){}}
 
-document.getElementById('lobes').innerHTML=Object.entries(LOBES).filter(([k])=>k!=='dna').map(([k,l])=>`<div class="lobe"><h3 style="color:${l.c}">${l.n}</h3><ul>${CL.filter(c=>c.lobe===k).map(c=>`<li>${esc(c.name)}<small>${esc(c.desc)}</small></li>`).join('')}</ul></div>`).join('');
-const P=[];RK.forEach((a,i)=>RK.slice(i+1).forEach(b=>P.push([a,b,sim(R[a].v,R[b].v)])));P.sort((x,y)=>y[2]-x[2]);
-document.getElementById('pairs').innerHTML=P.slice(0,10).map(([a,b,s])=>`<div class="row"><span>${a} ↔ ${b}</span><span class="bar"><b style="width:${s*100}%;background:var(--rose)"></b></span><span>${Math.round(s*100)}%</span></div>`).join('');
+document.getElementById('lobes').innerHTML=Object.entries(LOBES).map(([k,l])=>`<div class="lobe"><h3 style="color:${l.c}">${l.n}</h3><ul>${CL.filter(c=>c.lobe===k).map(c=>`<li>${esc(c.name)}<small>${esc(c.desc)}</small></li>`).join('')}</ul></div>`).join('');
+function renderPairs(){const P=[];RK.forEach((a,i)=>RK.slice(i+1).forEach(b=>P.push([a,b,sim(R[a].v,R[b].v)])));P.sort((x,y)=>y[2]-x[2]);
+document.getElementById('pairs').innerHTML=P.slice(0,10).map(([a,b,s])=>`<div class="row"><span>${a} ↔ ${b}</span><span class="bar"><b style="width:${s*100}%;background:var(--rose)"></b></span><span>${Math.round(s*100)}%</span></div>`).join('');document.getElementById('pairs-g').textContent=GROUPS[grp]}
+renderPairs();
 
-try{const s=JSON.parse(localStorage.getItem('ntzSel')||'null');if(s&&(R[s.id]||CI[s.id]||s.id==='DNA'))sel=s}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('ntzSel')||'null');if(s&&(R[s.id]||CI[s.id]))sel=s}catch(e){}
 const ro=new ResizeObserver(()=>{draw()});ro.observe(svg);
 draw();renderPanel();renderTabs();
 if(!still)tick();
