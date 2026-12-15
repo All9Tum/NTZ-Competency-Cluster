@@ -190,7 +190,7 @@ let edges=[],pos={};
 function layout(W,H){
   const cx=W/2,cy=H/2,narrow=W<620;
   const rx=W/2-(narrow?72:195),ry=rx;
-  const VC=CL.filter(c=>inG(c.id));for(const c of CL)delete pos[c.id];VC.forEach((c,i)=>{const a=-Math.PI/2+(i+.5)/VC.length*Math.PI*2;pos[c.id]={x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a),a}});
+  const VC=CL;VC.forEach((c,i)=>{const a=-Math.PI/2+(i+.5)/VC.length*Math.PI*2;pos[c.id]={x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a),a}});
   const ang=RK.map(k=>{let sx=0,sy=0;for(const[c,d]of Object.entries(R[k].v)){if(!pos[c])continue;sx+=d*d*Math.cos(pos[c].a);sy+=d*d*Math.sin(pos[c].a)}return[k,Math.atan2(sy,sx)]}).sort((a,b)=>a[1]-b[1]);
   ang.forEach(([k],i)=>{const a=ang[0][1]+i/RK.length*Math.PI*2;pos[k]={x:cx+rx*.56*Math.cos(a),y:cy+ry*.56*Math.sin(a)}});
   pos.DNA={x:cx,y:cy};
@@ -211,19 +211,19 @@ function draw(){
     for(const[c,d]of Object.entries(R[k].v)){if(!pos[c])continue;
       const p=pos[k],q=pos[c],mx=(p.x+q.x)/2,my=(p.y+q.y)/2,bx=mx+(pos.DNA.x-mx)*.25,by=my+(pos.DNA.y-my)*.25;
       const e={r:k,c,d};
-      const on=active(e)&&inG(c),col=LOBES[CI[c].lobe].c;
-      e.path=el('path',{d:`M${p.x},${p.y} Q${bx},${by} ${q.x},${q.y}`,fill:'none',stroke:col,"stroke-width":none?d*.8:(on?d*1.6+.6:d*.7),"stroke-opacity":none?.32:(on?.9:.14)},gE);
+      const ig=inG(c),on=active(e)&&ig,col=ig?LOBES[CI[c].lobe].c:'#6b5a72';
+      e.path=el('path',{d:`M${p.x},${p.y} Q${bx},${by} ${q.x},${q.y}`,fill:'none',stroke:col,"stroke-width":!ig?d*.5:none?d*.8:(on?d*1.6+.6:d*.7),"stroke-opacity":!ig?.05:none?.32:(on?.9:.14)},gE);
       e.on=on;e.col=col;edges.push(e);
     }
   }
   // clusters
   for(const c of CL){if(!pos[c.id])continue;
-    const p=pos[c.id],col=LOBES[c.lobe].c,on=none||(sel.t==='cluster'?sel.id===c.id:(R[sel.id]?.v[c.id]||0)>0);
+    const p=pos[c.id],ig=inG(c.id),col=ig?LOBES[c.lobe].c:'#4a3d52',on=ig&&(none||(sel.t==='cluster'?sel.id===c.id:(R[sel.id]?.v[c.id]||0)>0));
     const g=el('g',{class:'hit',tabindex:0,role:'button','aria-label':c.name},gN);
     const used=RK.filter(k=>R[k].v[c.id]).length;
-    el('circle',{cx:p.x,cy:p.y,r:4+used*.8,fill:col,"fill-opacity":on?1:.35,filter:on?'url(#glow)':''},g);
+    el('circle',{cx:p.x,cy:p.y,r:4+used*.8,fill:col,"fill-opacity":on?1:(ig?.35:.6),filter:on?'url(#glow)':''},g);
     const right=Math.cos(p.a)>=0,off=8+used*.8,lx=p.x+off*Math.cos(p.a),ly=p.y+off*Math.sin(p.a),deg=p.a*180/Math.PI+(right?0:180);
-    const t=el('text',{x:lx,y:ly,dy:'.35em',transform:`rotate(${deg.toFixed(1)} ${lx.toFixed(1)} ${ly.toFixed(1)})`,'text-anchor':right?'start':'end','font-size':W<620?9:11,fill:on?'#fff':(inG(c.id)?'#bfb0c9':'#5e4d66')},g);
+    const t=el('text',{x:lx,y:ly,dy:'.35em',transform:`rotate(${deg.toFixed(1)} ${lx.toFixed(1)} ${ly.toFixed(1)})`,'text-anchor':right?'start':'end','font-size':W<620?9:11,fill:on?'#fff':(ig?'#bfb0c9':'#4f4257')},g);
     t.textContent=W<620?c.id:c.name;
     g.onclick=()=>pick('cluster',c.id);g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick('cluster',c.id)}};
   }
