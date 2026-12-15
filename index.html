@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NETIZEN Competency Cluster Network</title>
-<meta name="claude:search" content="An interactive neural-network style map of a company's competency clusters: twelve job families appear as neurons linked to thirty-six skill clusters in three groups: technical, soft and AI skills. Click a job family to see its cluster profile, the families with the most overlap and the clusters to learn to move across. Also lists the cluster taxonomy and the shortest career-mobility paths, a skills-based career lattice.">
+<meta name="claude:search" content="An interactive neural-network style map of a company's competency clusters: twelve job families appear as neurons linked to thirty-seven skill clusters in three groups: technical, soft and AI skills. Click a job family to see its cluster profile, the families with the most overlap and the clusters to learn to move across. Also lists the cluster taxonomy and the shortest career-mobility paths, a skills-based career lattice.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -30,9 +30,10 @@ header p{max-width:70ch;margin:14px 0 0;color:var(--mute)}
 .legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
 </style>
 <header class="wrap">
-  <h1>12 สายงาน · 3 กลุ่มทักษะ · 36 Competency Cluster</h1>
+  <h1>12 สายงาน · 3 กลุ่มทักษะ · 37 Competency Cluster</h1>
   <p>แบ่งเป็น 3 กลุ่มหลัก คือ Technical Skill (งาน SAP อ้างอิง workstream ของ SAP Activate และงานเฉพาะทางของสายธุรกิจ), Soft Skill และ AI Skill ยิ่งสองสายงานใช้ cluster ร่วมกันมาก เส้นทางย้ายสายก็ยิ่งสั้น เลือกกลุ่มด้านล่างเพื่อดูความใกล้กันเฉพาะกลุ่มนั้น แล้วกดที่สายงานหรือ cluster เพื่อดูรายละเอียด</p>
   <div class="legend" id="legend"></div>
+  <div class="lbl">ดูตามกลุ่มทักษะ</div>
   <div class="tabs" id="grp" aria-label="กลุ่มทักษะ"></div>
 </header>
 
@@ -53,14 +54,16 @@ header p{max-width:70ch;margin:14px 0 0;color:var(--mute)}
 .chip{font-size:13px;padding:3px 9px;border-radius:999px;background:#ffffff12}
 .move{padding:10px 0;border-top:1px solid var(--line)}
 .move:first-of-type{border-top:0}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lbl{font-size:13px;color:var(--mute);margin-top:16px}
 .tabs button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px}
 .tabs button[aria-pressed=true]{background:#fff;color:var(--bg);border-color:#fff}
 </style>
 <section class="wrap stage">
   <div>
     <svg id="net" role="img" aria-label="แผนที่เครือข่าย competency cluster"></svg>
-    <div class="tabs" id="tabs"></div>
+    <div class="lbl">เลือกสายงาน</div>
+    <div class="tabs" id="tabs" aria-label="สายงาน"></div>
   </div>
   <aside class="panel" id="panel" aria-live="polite"></aside>
 </section>
@@ -110,11 +113,11 @@ header p{max-width:70ch;margin:14px 0 0;color:var(--mute)}
 <script>
 {
 const LOBES={
- sap:{n:'1 · Technical · SAP Activate',g:'tech',c:'#ffb38a'},
- biz:{n:'1 · Technical · Business Function',g:'tech',c:'#ff8fa3'},
- soft:{n:'2 · Soft Skill',g:'soft',c:'#7fe0d6'},
- ai:{n:'3 · AI Skill',g:'ai',c:'#b9a3ff'}};
-const GROUPS={all:'ทั้งหมด',tech:'1 Technical',soft:'2 Soft Skill',ai:'3 AI Skill'};
+ sap:{n:'Technical · SAP Activate',g:'tech',c:'#ffb38a'},
+ biz:{n:'Technical · Business Function',g:'tech',c:'#ff8fa3'},
+ soft:{n:'Soft Skill',g:'soft',c:'#7fe0d6'},
+ ai:{n:'AI Skill',g:'ai',c:'#b9a3ff'}};
+const GROUPS={all:'ทั้งหมด',tech:'Technical',soft:'Soft Skill',ai:'AI Skill'};
 const CL=[
  ['PMGT','sap','Project Management','Scope, WBS, budget, governance, release & sprint planning','Activate: Project Mgmt · PM-Foundation · PM-Tools · PM-Specific-Tech'],
  ['ENABLE','sap','Customer Team Enablement','Key-user training, self-enablement, tool access, standard process execution','Activate: Customer Team Enablement · CST-SKILLS (Teaching)'],
@@ -177,7 +180,7 @@ const gap=(a,b)=>Object.keys(b).filter(k=>inG(k)&&(b[k]||0)>(a[k]||0)).sort((x,y
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 document.getElementById('legend').innerHTML=Object.values(LOBES).map(l=>`<span><i style="background:${l.c}"></i>${l.n}</span>`).join('')+'<span><i style="background:transparent;border:2px solid #fff"></i>สายงาน</span>';
-const gb=document.getElementById('grp');gb.innerHTML=Object.entries(GROUPS).map(([k,v])=>`<button data-g="${k}" aria-pressed="${k===grp}">${v}</button>`).join('');gb.querySelectorAll('button').forEach(b=>b.onclick=()=>{grp=b.dataset.g;gb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();renderPanel();renderPairs()});
+const gb=document.getElementById('grp');gb.innerHTML=Object.entries(GROUPS).map(([k,v])=>`<button data-g="${k}" aria-pressed="${k===grp}">${v}</button>`).join('');gb.querySelectorAll('button').forEach(b=>b.onclick=()=>{grp=b.dataset.g;sel={t:'none'};renderTabs();gb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();renderPanel();renderPairs()});
 
 let sel={t:'role',id:'BTX'};
 const svg=document.getElementById('net'),panel=document.getElementById('panel'),tabs=document.getElementById('tabs');
@@ -187,8 +190,8 @@ let edges=[],pos={};
 function layout(W,H){
   const cx=W/2,cy=H/2,narrow=W<620;
   const rx=W/2-(narrow?72:195),ry=rx;
-  CL.forEach((c,i)=>{const a=-Math.PI/2+(i+.5)/CL.length*Math.PI*2;pos[c.id]={x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a),a}});
-  const ang=RK.map(k=>{let sx=0,sy=0;for(const[c,d]of Object.entries(R[k].v)){sx+=d*d*Math.cos(pos[c].a);sy+=d*d*Math.sin(pos[c].a)}return[k,Math.atan2(sy,sx)]}).sort((a,b)=>a[1]-b[1]);
+  const VC=CL.filter(c=>inG(c.id));for(const c of CL)delete pos[c.id];VC.forEach((c,i)=>{const a=-Math.PI/2+(i+.5)/VC.length*Math.PI*2;pos[c.id]={x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a),a}});
+  const ang=RK.map(k=>{let sx=0,sy=0;for(const[c,d]of Object.entries(R[k].v)){if(!pos[c])continue;sx+=d*d*Math.cos(pos[c].a);sy+=d*d*Math.sin(pos[c].a)}return[k,Math.atan2(sy,sx)]}).sort((a,b)=>a[1]-b[1]);
   ang.forEach(([k],i)=>{const a=ang[0][1]+i/RK.length*Math.PI*2;pos[k]={x:cx+rx*.56*Math.cos(a),y:cy+ry*.56*Math.sin(a)}});
   pos.DNA={x:cx,y:cy};
 }
@@ -203,19 +206,19 @@ function draw(){
   el('feGaussianBlur',{stdDeviation:'4',result:'b'},f);const m=el('feMerge',{},f);el('feMergeNode',{in:'b'},m);el('feMergeNode',{in:'SourceGraphic'},m);
   const gE=el('g',{}),gN=el('g',{});
   edges=[];
-  const active=e=>sel.t==='role'?e.r===sel.id:e.c===sel.id;
+  const none=sel.t==='none',active=e=>none||(sel.t==='role'?e.r===sel.id:e.c===sel.id);
   for(const k of RK){
-    for(const[c,d]of Object.entries(R[k].v)){
+    for(const[c,d]of Object.entries(R[k].v)){if(!pos[c])continue;
       const p=pos[k],q=pos[c],mx=(p.x+q.x)/2,my=(p.y+q.y)/2,bx=mx+(pos.DNA.x-mx)*.25,by=my+(pos.DNA.y-my)*.25;
       const e={r:k,c,d};
       const on=active(e)&&inG(c),col=LOBES[CI[c].lobe].c;
-      e.path=el('path',{d:`M${p.x},${p.y} Q${bx},${by} ${q.x},${q.y}`,fill:'none',stroke:col,"stroke-width":on?d*1.6+.6:d*.7,"stroke-opacity":on?.9:(inG(c)?.14:.04)},gE);
+      e.path=el('path',{d:`M${p.x},${p.y} Q${bx},${by} ${q.x},${q.y}`,fill:'none',stroke:col,"stroke-width":none?d*.8:(on?d*1.6+.6:d*.7),"stroke-opacity":none?.32:(on?.9:.14)},gE);
       e.on=on;e.col=col;edges.push(e);
     }
   }
   // clusters
-  for(const c of CL){
-    const p=pos[c.id],col=LOBES[c.lobe].c,on=(sel.t==='cluster'?sel.id===c.id:(R[sel.id]?.v[c.id]||0)>0)&&inG(c.id);
+  for(const c of CL){if(!pos[c.id])continue;
+    const p=pos[c.id],col=LOBES[c.lobe].c,on=none||(sel.t==='cluster'?sel.id===c.id:(R[sel.id]?.v[c.id]||0)>0);
     const g=el('g',{class:'hit',tabindex:0,role:'button','aria-label':c.name},gN);
     const used=RK.filter(k=>R[k].v[c.id]).length;
     el('circle',{cx:p.x,cy:p.y,r:4+used*.8,fill:col,"fill-opacity":on?1:.35,filter:on?'url(#glow)':''},g);
@@ -226,7 +229,7 @@ function draw(){
   }
   // roles
   for(const k of RK){
-    const p=pos[k],on=sel.t==='role'?sel.id===k:(R[k].v[sel.id]||0)>0;
+    const p=pos[k],on=!none&&(sel.t==='role'?sel.id===k:(R[k].v[sel.id]||0)>0);
     const g=el('g',{class:'hit',tabindex:0,role:'button','aria-label':R[k].n},gN);
     el('circle',{cx:p.x,cy:p.y,r:W<620?13:18,fill:on?'#fff':'#2c1a33',stroke:'#fff',"stroke-width":1.5,filter:on?'url(#glow)':''},g);
     el('text',{x:p.x,y:p.y+4,'text-anchor':'middle','font-size':k.length>4?(W<620?8:9.5):(W<620?10:12),'font-weight':600,fill:on?'#1a0f1f':'#fff'},g).textContent=k;
@@ -251,11 +254,15 @@ function tick(){
 
 function rows(v){return Object.entries(v).sort((a,b)=>b[1]-a[1]).map(([c,d])=>`<div class="row"><span>${esc(CI[c].name)}</span><span class="bar"><b style="width:${d/3*100}%;background:${LOBES[CI[c].lobe].c}"></b></span><small>${DEPTH[d]}</small></div>`).join('')}
 function renderPanel(){
-  if(sel.t==='role'){
+  if(sel.t==='none'){
+    const vc=CL.filter(c=>inG(c.id)).map(c=>[c,RK.filter(k=>R[k].v[c.id])]).sort((a,b)=>b[1].length-a[1].length);
+    panel.innerHTML=`<small>กลุ่มทักษะ</small><h2>${esc(GROUPS[grp])}</h2><p class="mute">${vc.length} cluster · กดสายงานหรือ cluster บนแผนที่เพื่อดูรายละเอียด</p>
+    <h3>จำนวนสายงานที่ใช้แต่ละ cluster</h3>${vc.map(([c,us])=>`<div class="row"><span>${esc(c.name)}</span><span class="bar"><b style="width:${us.length/RK.length*100}%;background:${LOBES[c.lobe].c}"></b></span><small>${us.length}/${RK.length}</small></div>`).join('')}`;
+  }else if(sel.t==='role'){
     const r=R[sel.id];
     const mv=RK.filter(k=>k!==sel.id).map(k=>[k,sim(r.v,R[k].v)]).sort((a,b)=>b[1]-a[1]);
     panel.innerHTML=`<small>สายงาน</small><h2>${esc(sel.id)}</h2><p class="mute">${esc(r.n)}</p>
-    ${['tech','soft','ai'].map(g=>{const v=Object.fromEntries(Object.entries(r.v).filter(([c])=>LOBES[CI[c].lobe].g===g));return `<h3>${GROUPS[g]}</h3>${rows(v)}`}).join('')}
+    ${['tech','soft','ai'].filter(g=>grp==='all'||g===grp).map(g=>{const v=Object.fromEntries(Object.entries(r.v).filter(([c])=>LOBES[CI[c].lobe].g===g));return `<h3>${GROUPS[g]}</h3>${rows(v)}`}).join('')}
     <h3>ย้ายไปสายไหนได้ใกล้ที่สุด <span style="font-weight:400">(คิดจาก: ${GROUPS[grp]})</span></h3>
     ${mv.slice(0,3).map(([k,s])=>`<div class="move"><div class="row" style="grid-template-columns:5em minmax(0,1fr) 2.8em"><b>${esc(k)}</b><span class="bar"><b style="width:${s*100}%;background:#fff"></b></span><span>${Math.round(s*100)}%</span></div><small>ต้องเติม:</small><div class="chips">${gap(r.v,R[k].v).slice(0,4).map(c=>`<span class="chip" style="color:${LOBES[CI[c].lobe].c}">${esc(CI[c].name)} → ${DEPTH[R[k].v[c]]}</span>`).join('')}</div></div>`).join('')}
     <p class="mute" style="font-size:13px">สายอื่นๆ: ${mv.slice(3).map(([k,s])=>`${esc(k)} ${Math.round(s*100)}%`).join(' · ')}</p>`;
@@ -274,7 +281,7 @@ function renderPairs(){const P=[];RK.forEach((a,i)=>RK.slice(i+1).forEach(b=>P.p
 document.getElementById('pairs').innerHTML=P.slice(0,10).map(([a,b,s])=>`<div class="row"><span>${a} ↔ ${b}</span><span class="bar"><b style="width:${s*100}%;background:var(--rose)"></b></span><span>${Math.round(s*100)}%</span></div>`).join('');document.getElementById('pairs-g').textContent=GROUPS[grp]}
 renderPairs();
 
-try{const s=JSON.parse(localStorage.getItem('ntzSel')||'null');if(s&&(R[s.id]||CI[s.id]))sel=s}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('ntzSel')||'null');if(s&&(R[s.id]||CI[s.id]||s.t==='none'))sel=s}catch(e){}
 const ro=new ResizeObserver(()=>{draw()});ro.observe(svg);
 draw();renderPanel();renderTabs();
 if(!still)tick();
